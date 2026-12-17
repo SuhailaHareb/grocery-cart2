@@ -1,0 +1,1932 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Grocery Cart" />
+  <meta name="theme-color" content="#FAFAF9" />
+  <title>Grocery Cart — UAE Multi-Store Planner</title>
+
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+          },
+          colors: {
+            canvas: '#FAFAF9',
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    /* Base iOS-inspired polish & safe-area utilities */
+    html, body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background-color: #FAFAF9;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    .pb-safe {
+      padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 0.5rem);
+    }
+    .pt-safe {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-stone-900 min-h-screen flex flex-col antialiased selection:bg-emerald-200 selection:text-emerald-950">
+
+  <!-- ==================== STICKY TOP HEADER ==================== -->
+  <header class="sticky top-0 z-30 bg-canvas/90 backdrop-blur-md border-b border-stone-200/80 pt-safe">
+    <div class="max-w-4xl mx-auto px-4 h-14 flex items-center justify-between gap-3">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center shadow-sm flex-shrink-0">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base font-extrabold tracking-tight text-stone-900 leading-tight truncate">Grocery Cart</h1>
+          <p class="text-[11px] font-medium text-stone-500 truncate">Kibsons · Carrefour · Union Coop</p>
+        </div>
+      </div>
+
+      <!-- Desktop Navigation -->
+      <nav class="hidden md:flex items-center gap-1 bg-stone-200/60 p-1 rounded-xl" aria-label="Primary Navigation">
+        <button onclick="switchView('plan')" id="desk-nav-plan" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span>My Plan</span>
+          <span id="desk-plan-badge" class="px-1.5 py-0.5 rounded-full text-[10px] font-bold bg-stone-900 text-white">0</span>
+        </button>
+        <button onclick="switchView('agent')" id="desk-nav-agent" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span>✨ Agent</span>
+        </button>
+        <button onclick="switchView('staples')" id="desk-nav-staples" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span>Staples</span>
+        </button>
+        <button onclick="switchView('rules')" id="desk-nav-rules" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center gap-1.5">
+          <span>Rules &amp; Budgets</span>
+        </button>
+      </nav>
+
+      <!-- Mobile Quick Action: Agent Shortcut -->
+      <button onclick="switchView('agent')" class="md:hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-700 text-white text-xs font-semibold shadow-sm active:scale-95 transition">
+        <span>✨</span>
+        <span>Agent</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT AREA ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 pt-4 pb-28 md:pb-10">
+
+    <!-- ==================== VIEW 1: MY PLAN ==================== -->
+    <section id="view-plan" class="space-y-4">
+
+      <!-- Budget Summary Dashboard -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm space-y-3.5">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">Estimated Total Spend</p>
+            <div class="flex items-baseline gap-2 mt-0.5">
+              <span id="dash-grand-total" class="text-2xl font-extrabold tracking-tight text-stone-900">AED 0.00</span>
+              <span id="dash-weekly-cap" class="text-xs font-semibold text-stone-500">/ AED 400</span>
+            </div>
+          </div>
+          <div class="text-right">
+            <span id="dash-budget-pill" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-800 border border-emerald-200">
+              0% of budget
+            </span>
+            <p id="dash-item-counts" class="text-[11px] font-medium text-stone-500 mt-1">0 items · 0 in cart</p>
+          </div>
+        </div>
+
+        <!-- Color-Shifting Weekly Budget Progress Bar -->
+        <div class="space-y-1.5">
+          <div class="w-full h-2.5 rounded-full bg-stone-100 overflow-hidden">
+            <div id="dash-budget-bar" class="h-full rounded-full bg-emerald-600 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div class="flex items-center justify-between text-[11px] font-medium text-stone-500">
+            <span>In Cart: <strong id="dash-in-cart" class="text-stone-800">AED 0.00</strong></span>
+            <span>Remaining: <strong id="dash-remaining" class="text-stone-800">AED 0.00</strong></span>
+          </div>
+        </div>
+
+        <!-- 3-Column Store Mini Budget Strip -->
+        <div id="dash-store-strip" class="grid grid-cols-3 gap-2 pt-1">
+          <!-- Rendered by JS -->
+        </div>
+      </div>
+
+      <!-- Store Filter Pills & Reset -->
+      <div class="flex items-center justify-between gap-2">
+        <div id="store-filter-pills" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5">
+          <!-- Rendered by JS -->
+        </div>
+        <button
+          type="button"
+          onclick="resetCheckmarks()"
+          class="flex-shrink-0 px-2.5 py-1.5 rounded-xl bg-white border border-stone-200 text-[11px] font-semibold text-stone-600 hover:bg-stone-50 active:scale-95 transition"
+        >
+          Reset Checks
+        </button>
+      </div>
+
+      <!-- Inline "+ Add Item" Bar -->
+      <form onsubmit="handleQuickAddPlan(event)" class="bg-white rounded-2xl border border-stone-200/80 p-3 shadow-sm">
+        <div class="grid grid-cols-12 gap-2">
+          <input
+            id="quick-add-name"
+            type="text"
+            required
+            placeholder="Add item (e.g., Organic Avocados)"
+            class="col-span-12 sm:col-span-5 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <select
+            id="quick-add-store"
+            class="col-span-6 sm:col-span-3 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-2.5 text-xs font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          >
+            <option value="Kibsons">Kibsons</option>
+            <option value="Carrefour UAE">Carrefour UAE</option>
+            <option value="Union Coop">Union Coop</option>
+          </select>
+          <input
+            id="quick-add-qty"
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            aria-label="Quantity"
+            placeholder="Qty"
+            class="col-span-3 sm:col-span-1 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-2 text-center text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <input
+            id="quick-add-price"
+            type="number"
+            min="0"
+            step="0.25"
+            aria-label="Estimated AED Price"
+            placeholder="AED"
+            class="col-span-3 sm:col-span-2 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <button
+            type="submit"
+            class="col-span-12 sm:col-span-1 min-h-[44px] rounded-xl bg-stone-900 text-white text-sm font-bold hover:bg-stone-800 active:scale-95 transition shadow-sm flex items-center justify-center"
+            aria-label="Add item"
+          >
+            + Add
+          </button>
+        </div>
+      </form>
+
+      <!-- Store Cards Container -->
+      <div id="plan-stores-container" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="plan-empty-state" class="hidden bg-white rounded-2xl border border-dashed border-stone-300 p-8 text-center space-y-4">
+        <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-700 mx-auto flex items-center justify-center text-2xl">
+          🛒
+        </div>
+        <div class="space-y-1">
+          <h2 class="text-base font-bold text-stone-900">Your shopping plan is empty</h2>
+          <p class="text-xs text-stone-500 max-w-xs mx-auto">
+            Load your weekly UAE staples in one tap, or ask the AI Grocery Agent to split a list or plan dinners.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-1">
+          <button onclick="addAllStaplesToPlan()" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-sm font-semibold hover:bg-emerald-800 active:scale-95 transition shadow-sm">
+            + Add Weekly Staples
+          </button>
+          <button onclick="switchView('agent')" class="w-full sm:w-auto min-h-[44px] px-5 py-2.5 rounded-xl bg-stone-100 text-stone-800 text-sm font-semibold hover:bg-stone-200/80 active:scale-95 transition">
+            ✨ Ask Grocery Agent
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: AI GROCERY AGENT ==================== -->
+    <section id="view-agent" class="hidden">
+      <div class="bg-white rounded-2xl border border-stone-200/80 shadow-sm flex flex-col overflow-hidden h-[calc(100dvh-10.5rem)] md:h-[calc(100vh-8.5rem)] min-h-[460px]">
+        <!-- Agent Header + Live Context Strip -->
+        <div class="px-4 py-3 border-b border-stone-200/80 bg-canvas/80 flex items-center justify-between gap-3 flex-shrink-0">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-9 h-9 rounded-xl bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 shadow-sm text-base">
+              ✨
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-stone-900 truncate">Grocery Agent</h2>
+                <span class="px-1.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Gemini</span>
+              </div>
+              <p id="agent-live-context" class="text-[11px] font-medium text-stone-500 truncate">0 items · AED 0.00 / AED 400</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onclick="clearAgentChat()"
+            class="px-3 py-1.5 rounded-xl border border-stone-200 bg-white text-xs font-semibold text-stone-600 hover:bg-stone-50 active:scale-95 transition flex-shrink-0 min-h-[36px]"
+          >
+            Clear Chat
+          </button>
+        </div>
+
+        <!-- Scrollable Chat Messages -->
+        <div id="agent-messages" class="flex-1 overflow-y-auto p-4 space-y-4 bg-canvas/40">
+          <!-- Rendered by JS -->
+        </div>
+
+        <!-- Typing Indicator -->
+        <div id="agent-typing" class="hidden px-4 pb-2 bg-canvas/40 flex-shrink-0">
+          <div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white border border-stone-200/80 shadow-sm text-xs text-stone-500">
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-bounce"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style="animation-delay: 0.15s"></span>
+            <span class="w-2 h-2 rounded-full bg-emerald-600 animate-bounce" style="animation-delay: 0.3s"></span>
+            <span class="ml-1 font-medium">Agent is updating your plan...</span>
+          </div>
+        </div>
+
+        <!-- Quick Action Chips + Input Area -->
+        <div class="border-t border-stone-200/80 bg-white p-3 space-y-2.5 flex-shrink-0">
+          <div class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            <button type="button" onclick="sendQuickAgentPrompt('Add my weekly staples')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-canvas border border-stone-200 text-xs font-semibold text-stone-700 hover:border-emerald-500 hover:text-emerald-800 active:scale-95 transition">
+              🔁 Add my weekly staples
+            </button>
+            <button type="button" onclick="sendQuickAgentPrompt('Check my AED budget')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-canvas border border-stone-200 text-xs font-semibold text-stone-700 hover:border-emerald-500 hover:text-emerald-800 active:scale-95 transition">
+              💰 Check my AED budget
+            </button>
+            <button type="button" onclick="sendQuickAgentPrompt('Plan 3 family dinners and add the ingredients to my plan')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-canvas border border-stone-200 text-xs font-semibold text-stone-700 hover:border-emerald-500 hover:text-emerald-800 active:scale-95 transition">
+              🍽️ Plan 3 family dinners
+            </button>
+            <button type="button" onclick="sendQuickAgentPrompt('Find cheaper swaps or move items between stores to save AED')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-canvas border border-stone-200 text-xs font-semibold text-stone-700 hover:border-emerald-500 hover:text-emerald-800 active:scale-95 transition">
+              🏷️ Find cheaper swaps
+            </button>
+            <button type="button" onclick="focusAgentWithPrompt('Split this grocery list across Kibsons, Carrefour UAE, and Union Coop: ')" class="whitespace-nowrap px-3 py-1.5 rounded-full bg-canvas border border-stone-200 text-xs font-semibold text-stone-700 hover:border-emerald-500 hover:text-emerald-800 active:scale-95 transition">
+              ✂️ Split a grocery list
+            </button>
+          </div>
+
+          <form onsubmit="handleAgentSubmit(event)" class="flex items-end gap-2">
+            <textarea
+              id="agent-input"
+              rows="1"
+              placeholder="Ask to add items, plan meals, check AED budget..."
+              oninput="autoGrowTextarea(this)"
+              onkeydown="handleAgentKeydown(event)"
+              class="flex-1 max-h-32 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3.5 py-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600 resize-none leading-snug"
+            ></textarea>
+            <button
+              id="agent-send-btn"
+              type="submit"
+              aria-label="Send message"
+              class="w-11 h-11 rounded-xl bg-emerald-700 text-white flex items-center justify-center flex-shrink-0 hover:bg-emerald-800 disabled:opacity-50 active:scale-95 transition shadow-sm"
+            >
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 12h14M12 5l7 7-7 7" />
+              </svg>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: STAPLES ==================== -->
+    <section id="view-staples" class="hidden space-y-4">
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-stone-900">Weekly UAE Staples</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Save your regular items with Dubai AED estimates for one-tap reordering.</p>
+        </div>
+        <button
+          type="button"
+          onclick="addAllStaplesToPlan()"
+          class="min-h-[44px] px-4 py-2.5 rounded-xl bg-emerald-700 text-white text-xs sm:text-sm font-bold hover:bg-emerald-800 active:scale-95 transition shadow-sm flex-shrink-0"
+        >
+          + Add All Staples to Plan
+        </button>
+      </div>
+
+      <!-- Add New Staple Form -->
+      <form onsubmit="handleAddStaple(event)" class="bg-white rounded-2xl border border-stone-200/80 p-3 shadow-sm">
+        <div class="grid grid-cols-12 gap-2">
+          <input
+            id="staple-name"
+            type="text"
+            required
+            placeholder="New staple (e.g., Fresh Labneh 400g)"
+            class="col-span-12 sm:col-span-5 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <select
+            id="staple-store"
+            class="col-span-6 sm:col-span-3 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-2.5 text-xs font-semibold text-stone-800 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          >
+            <option value="Kibsons">Kibsons</option>
+            <option value="Carrefour UAE">Carrefour UAE</option>
+            <option value="Union Coop">Union Coop</option>
+          </select>
+          <input
+            id="staple-qty"
+            type="number"
+            min="1"
+            step="1"
+            value="1"
+            aria-label="Staple Quantity"
+            placeholder="Qty"
+            class="col-span-3 sm:col-span-1 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-2 text-center text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <input
+            id="staple-price"
+            type="number"
+            min="0"
+            step="0.25"
+            aria-label="Staple AED Price"
+            placeholder="AED"
+            class="col-span-3 sm:col-span-2 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-2.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <button
+            type="submit"
+            class="col-span-12 sm:col-span-1 min-h-[44px] rounded-xl bg-stone-900 text-white text-sm font-bold hover:bg-stone-800 active:scale-95 transition shadow-sm"
+          >
+            Save
+          </button>
+        </div>
+      </form>
+
+      <!-- Staples List Grouped by Store -->
+      <div id="staples-list-container" class="space-y-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: RULES & BUDGETS ==================== -->
+    <section id="view-rules" class="hidden space-y-4">
+
+      <!-- Store & Weekly Budgets Card -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 shadow-sm space-y-4">
+        <div>
+          <h2 class="text-base font-bold text-stone-900">Store &amp; Weekly Budgets (AED)</h2>
+          <p class="text-xs text-stone-500 mt-0.5">Set your target weekly cap and per-store limits. Alerts trigger automatically in My Plan.</p>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <label class="block space-y-1">
+            <span class="text-[11px] font-bold text-stone-600 uppercase tracking-wide">Weekly Total</span>
+            <input id="budget-weekly" type="number" min="0" step="10" class="w-full min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-[11px] font-bold text-emerald-700 uppercase tracking-wide">Kibsons</span>
+            <input id="budget-kibsons" type="number" min="0" step="10" class="w-full min-h-[44px] rounded-xl border border-emerald-200 bg-emerald-50/40 px-3 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-[11px] font-bold text-blue-700 uppercase tracking-wide">Carrefour UAE</span>
+            <input id="budget-carrefour" type="number" min="0" step="10" class="w-full min-h-[44px] rounded-xl border border-blue-200 bg-blue-50/40 px-3 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-blue-600/25 focus:border-blue-600" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-[11px] font-bold text-red-700 uppercase tracking-wide">Union Coop</span>
+            <input id="budget-unioncoop" type="number" min="0" step="10" class="w-full min-h-[44px] rounded-xl border border-red-200 bg-red-50/40 px-3 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-red-600/25 focus:border-red-600" />
+          </label>
+        </div>
+
+        <button
+          type="button"
+          onclick="saveBudgets()"
+          class="min-h-[44px] px-5 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 active:scale-95 transition shadow-sm"
+        >
+          Save Budgets
+        </button>
+      </div>
+
+      <!-- Store & Brand Routing Rules Card -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-stone-900">Personal Store &amp; Brand Rules</h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Sent to the <strong>Grocery Agent</strong> every time you chat so items route to your preferred UAE store and brands.
+          </p>
+        </div>
+        <textarea
+          id="rules-textarea"
+          rows="5"
+          class="w-full rounded-xl border border-stone-200 bg-canvas p-3 text-sm text-stone-800 leading-relaxed focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+        ></textarea>
+        <div class="flex items-center gap-2">
+          <button
+            type="button"
+            onclick="saveRules()"
+            class="min-h-[44px] px-5 py-2.5 rounded-xl bg-emerald-700 text-white text-xs font-bold hover:bg-emerald-800 active:scale-95 transition shadow-sm"
+          >
+            Save Rules
+          </button>
+          <button
+            type="button"
+            onclick="resetDefaultRules()"
+            class="min-h-[44px] px-4 py-2.5 rounded-xl bg-stone-100 text-stone-700 text-xs font-semibold hover:bg-stone-200/80 active:scale-95 transition"
+          >
+            Reset Defaults
+          </button>
+        </div>
+      </div>
+
+      <!-- Optional Gemini API Key (for Home Screen Hosting) -->
+      <div class="bg-white rounded-2xl border border-stone-200/80 p-4 sm:p-5 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-base font-bold text-stone-900">Gemini API Key (for Home Screen Hosting)</h2>
+          <p class="text-xs text-stone-500 mt-0.5">
+            Optional. Leave blank inside Gemini Preview. If you host <code>index.html</code> on Netlify Drop for your iPhone Home Screen, paste your free Google AI Studio key here so the AI Agent stays live. Stored locally on your device only.
+          </p>
+        </div>
+        <div class="flex flex-col sm:flex-row gap-2">
+          <input
+            id="custom-api-key-input"
+            type="password"
+            placeholder="AIzaSy... (optional)"
+            class="flex-1 min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3.5 text-sm text-stone-900 placeholder-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600"
+          />
+          <button
+            type="button"
+            onclick="saveCustomApiKey()"
+            class="min-h-[44px] px-5 py-2.5 rounded-xl bg-stone-900 text-white text-xs font-bold hover:bg-stone-800 active:scale-95 transition shadow-sm"
+          >
+            Save Key
+          </button>
+        </div>
+      </div>
+
+      <!-- Quick Safari Add to Home Screen Guide -->
+      <div class="bg-emerald-50/70 rounded-2xl border border-emerald-200/80 p-4 sm:p-5 space-y-2">
+        <h3 class="text-sm font-bold text-emerald-950 flex items-center gap-1.5">
+          <span>📱</span>
+          <span>Add Grocery Cart to iPhone Home Screen</span>
+        </h3>
+        <ol class="text-xs text-emerald-900/90 space-y-1.5 list-decimal list-inside leading-relaxed">
+          <li>Open your hosted <strong>Grocery Cart</strong> link in <strong>Safari</strong> on your iPhone.</li>
+          <li>Tap the <strong>Share</strong> button (square with arrow pointing up) at the bottom of Safari.</li>
+          <li>Scroll down and tap <strong>Add to Home Screen</strong>.</li>
+          <li>Confirm <strong>Open as Web App</strong> is ON and tap <strong>Add</strong> for a fullscreen app icon.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== MOBILE BOTTOM NAVIGATION ==================== -->
+  <nav class="md:hidden fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur-md border-t border-stone-200/90 pb-safe" aria-label="Mobile Navigation">
+    <div class="grid grid-cols-4 gap-1 px-2 pt-1.5">
+      <button onclick="switchView('plan')" id="mob-nav-plan" class="flex flex-col items-center justify-center py-1.5 rounded-xl min-h-[48px] transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        </svg>
+        <span class="text-[11px] font-semibold mt-0.5">My Plan</span>
+        <span id="mob-plan-badge" class="hidden absolute top-1 right-4 min-w-[18px] h-[18px] px-1 rounded-full bg-stone-900 text-white text-[10px] font-bold flex items-center justify-center">0</span>
+      </button>
+
+      <button onclick="switchView('agent')" id="mob-nav-agent" class="flex flex-col items-center justify-center py-1.5 rounded-xl min-h-[48px] transition relative">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+        </svg>
+        <span class="text-[11px] font-semibold mt-0.5">Agent</span>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 absolute top-1.5 right-4"></span>
+      </button>
+
+      <button onclick="switchView('staples')" id="mob-nav-staples" class="flex flex-col items-center justify-center py-1.5 rounded-xl min-h-[48px] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+        <span class="text-[11px] font-semibold mt-0.5">Staples</span>
+      </button>
+
+      <button onclick="switchView('rules')" id="mob-nav-rules" class="flex flex-col items-center justify-center py-1.5 rounded-xl min-h-[48px] transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4" />
+        </svg>
+        <span class="text-[11px] font-semibold mt-0.5">Rules</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ==================== ITEM PRICE / QTY / STORE EDIT MODAL ==================== -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-stone-900/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl border border-stone-200 shadow-xl p-5 pb-8 sm:pb-5 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-stone-900 truncate" id="edit-modal-title">Edit Item</h3>
+        <button type="button" onclick="closeEditModal()" class="w-8 h-8 rounded-full bg-stone-100 text-stone-600 flex items-center justify-center hover:bg-stone-200 transition">✕</button>
+      </div>
+
+      <form onsubmit="saveEditModal(event)" class="space-y-3.5">
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold text-stone-600">Item Name</span>
+          <input id="edit-modal-name" type="text" required class="w-full min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3 text-sm font-medium text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+        </label>
+
+        <div class="grid grid-cols-2 gap-3">
+          <label class="block space-y-1">
+            <span class="text-xs font-semibold text-stone-600">Unit Price (AED)</span>
+            <input id="edit-modal-price" type="number" min="0" step="0.25" placeholder="0.00" class="w-full min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+          </label>
+          <label class="block space-y-1">
+            <span class="text-xs font-semibold text-stone-600">Quantity</span>
+            <input id="edit-modal-qty" type="number" min="1" step="1" required class="w-full min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3 text-sm font-bold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600" />
+          </label>
+        </div>
+
+        <label class="block space-y-1">
+          <span class="text-xs font-semibold text-stone-600">Store</span>
+          <select id="edit-modal-store" class="w-full min-h-[44px] rounded-xl border border-stone-200 bg-canvas px-3 text-sm font-semibold text-stone-900 focus:outline-none focus:ring-2 focus:ring-emerald-600/25 focus:border-emerald-600">
+            <option value="Kibsons">Kibsons</option>
+            <option value="Carrefour UAE">Carrefour UAE</option>
+            <option value="Union Coop">Union Coop</option>
+          </select>
+        </label>
+
+        <div class="flex items-center gap-2 pt-1">
+          <button type="button" onclick="deleteFromEditModal()" class="min-h-[44px] px-4 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold hover:bg-rose-100 transition">
+            Delete
+          </button>
+          <button type="submit" class="flex-1 min-h-[44px] rounded-xl bg-emerald-700 text-white text-sm font-bold hover:bg-emerald-800 active:scale-95 transition shadow-sm">
+            Save Changes
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST NOTIFICATION ==================== -->
+  <div id="toast" class="pointer-events-none fixed top-16 left-1/2 -translate-x-1/2 z-50 opacity-0 transition-all duration-200">
+    <div id="toast-inner" class="px-4 py-2.5 rounded-full bg-stone-900 text-white text-xs font-semibold shadow-lg whitespace-nowrap">
+      Saved
+    </div>
+  </div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script>
+    // =========================================================================
+    // 1. STORE CONFIGURATION & DEFAULTS
+    // =========================================================================
+    const STORE_ORDER = ['Kibsons', 'Carrefour UAE', 'Union Coop'];
+
+    const STORES = {
+      'Kibsons': {
+        name: 'Kibsons',
+        homeUrl: 'https://www.kibsons.com/',
+        searchUrl: (q) => `https://www.kibsons.com/en/search/${encodeURIComponent(q)}`,
+        headerBg: 'bg-emerald-50/90',
+        border: 'border-emerald-200/80',
+        badge: 'bg-emerald-700 text-white',
+        softPill: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+        shopBtn: 'bg-emerald-700 hover:bg-emerald-800 text-white',
+        dot: 'bg-emerald-600',
+        miniCard: 'bg-emerald-50/60 border-emerald-200/80 text-emerald-900'
+      },
+      'Carrefour UAE': {
+        name: 'Carrefour UAE',
+        homeUrl: 'https://www.carrefouruae.com/mafuae/en/',
+        searchUrl: (q) => `https://www.carrefouruae.com/mafuae/en/v4/search?keyword=${encodeURIComponent(q)}`,
+        headerBg: 'bg-blue-50/90',
+        border: 'border-blue-200/80',
+        badge: 'bg-blue-700 text-white',
+        softPill: 'bg-blue-50 text-blue-800 border-blue-200',
+        shopBtn: 'bg-blue-700 hover:bg-blue-800 text-white',
+        dot: 'bg-blue-600',
+        miniCard: 'bg-blue-50/60 border-blue-200/80 text-blue-900'
+      },
+      'Union Coop': {
+        name: 'Union Coop',
+        homeUrl: 'https://www.unioncoop.ae/',
+        searchUrl: (q) => `https://www.unioncoop.ae/catalogsearch/result/?q=${encodeURIComponent(q)}`,
+        headerBg: 'bg-red-50/90',
+        border: 'border-red-200/80',
+        badge: 'bg-red-700 text-white',
+        softPill: 'bg-red-50 text-red-800 border-red-200',
+        shopBtn: 'bg-red-700 hover:bg-red-800 text-white',
+        dot: 'bg-red-600',
+        miniCard: 'bg-red-50/60 border-red-200/80 text-red-900'
+      }
+    };
+
+    const DEFAULT_BUDGETS = {
+      weekly: 400,
+      'Kibsons': 180,
+      'Carrefour UAE': 140,
+      'Union Coop': 80
+    };
+
+    const DEFAULT_RULES = `- Kibsons: Fresh fruits, vegetables, organic produce, meat, poultry, salmon, oat milk (prefer Oatly), and specialty groceries.
+- Carrefour UAE: Dairy (Greek yogurt, cheese, eggs), snacks, beverages, pasta, sauces, and household/cleaning supplies.
+- Union Coop: Bulk staples (5kg basmati rice, cooking oil, flour, drinking water cases), Arabic bread, and local essentials.
+- Always estimate realistic Dubai supermarket unit prices in AED.`;
+
+    const DEFAULT_STAPLES = [
+      { id: 'st_1', name: 'Oatly Oat Milk 1L', qty: 2, price: 16.50, store: 'Kibsons' },
+      { id: 'st_2', name: 'Organic Baby Spinach', qty: 1, price: 12.00, store: 'Kibsons' },
+      { id: 'st_3', name: 'Avocados 1kg', qty: 1, price: 18.00, store: 'Kibsons' },
+      { id: 'st_4', name: 'Organic Strawberries', qty: 1, price: 19.50, store: 'Kibsons' },
+      { id: 'st_5', name: 'Greek Yogurt 500g', qty: 1, price: 17.50, store: 'Carrefour UAE' },
+      { id: 'st_6', name: 'Free Range Eggs 12 pack', qty: 1, price: 19.00, store: 'Carrefour UAE' },
+      { id: 'st_7', name: 'Dishwasher Pods', qty: 1, price: 45.00, store: 'Carrefour UAE' },
+      { id: 'st_8', name: 'Basmati Rice 5kg', qty: 1, price: 38.00, store: 'Union Coop' },
+      { id: 'st_9', name: 'Drinking Water Case', qty: 1, price: 14.00, store: 'Union Coop' },
+      { id: 'st_10', name: 'Arabic Bread', qty: 1, price: 5.50, store: 'Union Coop' }
+    ];
+
+    const STORAGE_KEYS = {
+      plan: 'grocery_cart_plan_v2',
+      staples: 'grocery_cart_staples_v2',
+      rules: 'grocery_cart_rules_v2',
+      budgets: 'grocery_cart_budgets_v2',
+      chat: 'grocery_cart_chat_v2',
+      apiKey: 'grocery_cart_custom_apikey_v2'
+    };
+
+    // =========================================================================
+    // 2. APPLICATION STATE & HELPERS
+    // =========================================================================
+    const state = {
+      view: 'plan', // 'plan' | 'agent' | 'staples' | 'rules'
+      storeFilter: 'All',
+      plan: [],
+      staples: [],
+      rules: DEFAULT_RULES,
+      budgets: { ...DEFAULT_BUDGETS },
+      chat: [],
+      customApiKey: '',
+      undoSnapshots: {},
+      editingTarget: null // { list: 'plan'|'staples', id: string }
+    };
+
+    function uid(prefix = 'id') {
+      return `${prefix}_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    }
+
+    function parseQty(val) {
+      const n = parseInt(val, 10);
+      return Number.isFinite(n) && n >= 1 ? n : 1;
+    }
+
+    function parsePrice(val) {
+      if (val === '' || val === null || val === undefined) return null;
+      const n = parseFloat(val);
+      return Number.isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+    }
+
+    function lineTotal(item) {
+      const p = parsePrice(item.price);
+      return p !== null ? p * parseQty(item.qty) : 0;
+    }
+
+    function formatAED(num) {
+      return `AED ${(Number(num) || 0).toFixed(2)}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const inner = document.getElementById('toast-inner');
+      inner.textContent = msg;
+      el.classList.remove('opacity-0', '-translate-y-1');
+      el.classList.add('opacity-100', 'translate-y-0');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.add('opacity-0', '-translate-y-1');
+        el.classList.remove('opacity-100', 'translate-y-0');
+      }, 2400);
+    }
+
+    function copyTextToClipboard(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Copied store list to clipboard');
+      } catch {
+        showToast('Unable to copy list');
+      }
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // 3. PERSISTENCE (LOCALSTORAGE)
+    // =========================================================================
+    function createWelcomeMessage() {
+      return {
+        id: uid('msg'),
+        role: 'assistant',
+        text: "Hi! I'm your UAE Grocery Agent. Tell me what you need and I'll sort it across Kibsons, Carrefour UAE, and Union Coop with Dubai AED estimates—or tap a quick chip below.",
+        pills: [],
+        canUndo: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const savedPlan = localStorage.getItem(STORAGE_KEYS.plan);
+        state.plan = savedPlan ? JSON.parse(savedPlan) : [];
+      } catch { state.plan = []; }
+
+      try {
+        const savedStaples = localStorage.getItem(STORAGE_KEYS.staples);
+        state.staples = savedStaples ? JSON.parse(savedStaples) : JSON.parse(JSON.stringify(DEFAULT_STAPLES));
+      } catch { state.staples = JSON.parse(JSON.stringify(DEFAULT_STAPLES)); }
+
+      try {
+        const savedRules = localStorage.getItem(STORAGE_KEYS.rules);
+        state.rules = savedRules !== null ? savedRules : DEFAULT_RULES;
+      } catch { state.rules = DEFAULT_RULES; }
+
+      try {
+        const savedBudgets = localStorage.getItem(STORAGE_KEYS.budgets);
+        state.budgets = savedBudgets ? { ...DEFAULT_BUDGETS, ...JSON.parse(savedBudgets) } : { ...DEFAULT_BUDGETS };
+      } catch { state.budgets = { ...DEFAULT_BUDGETS }; }
+
+      try {
+        const savedChat = localStorage.getItem(STORAGE_KEYS.chat);
+        state.chat = savedChat ? JSON.parse(savedChat) : [];
+      } catch { state.chat = []; }
+
+      try {
+        state.customApiKey = localStorage.getItem(STORAGE_KEYS.apiKey) || '';
+      } catch { state.customApiKey = ''; }
+
+      if (state.chat.length === 0) {
+        state.chat = [createWelcomeMessage()];
+      }
+    }
+
+    function persistPlan() { localStorage.setItem(STORAGE_KEYS.plan, JSON.stringify(state.plan)); }
+    function persistStaples() { localStorage.setItem(STORAGE_KEYS.staples, JSON.stringify(state.staples)); }
+    function persistRules() { localStorage.setItem(STORAGE_KEYS.rules, state.rules); }
+    function persistBudgets() { localStorage.setItem(STORAGE_KEYS.budgets, JSON.stringify(state.budgets)); }
+    function persistChat() { localStorage.setItem(STORAGE_KEYS.chat, JSON.stringify(state.chat.slice(-40))); }
+
+    // =========================================================================
+    // 4. NAVIGATION
+    // =========================================================================
+    function switchView(viewName) {
+      state.view = viewName;
+      ['plan', 'agent', 'staples', 'rules'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const deskBtn = document.getElementById(`desk-nav-${v}`);
+        const mobBtn = document.getElementById(`mob-nav-${v}`);
+
+        if (v === viewName) {
+          sec.classList.remove('hidden');
+          if (deskBtn) {
+            deskBtn.classList.add('bg-white', 'text-stone-900', 'shadow-sm');
+            deskBtn.classList.remove('text-stone-600');
+          }
+          if (mobBtn) {
+            mobBtn.classList.add('text-emerald-700', 'bg-emerald-50/80');
+            mobBtn.classList.remove('text-stone-500');
+          }
+        } else {
+          sec.classList.add('hidden');
+          if (deskBtn) {
+            deskBtn.classList.remove('bg-white', 'text-stone-900', 'shadow-sm');
+            deskBtn.classList.add('text-stone-600');
+          }
+          if (mobBtn) {
+            mobBtn.classList.remove('text-emerald-700', 'bg-emerald-50/80');
+            mobBtn.classList.add('text-stone-500');
+          }
+        }
+      });
+
+      if (viewName === 'agent') {
+        renderAgentChat();
+        scrollAgentToBottom();
+      } else if (viewName === 'rules') {
+        document.getElementById('rules-textarea').value = state.rules;
+        document.getElementById('budget-weekly').value = state.budgets.weekly;
+        document.getElementById('budget-kibsons').value = state.budgets['Kibsons'];
+        document.getElementById('budget-carrefour').value = state.budgets['Carrefour UAE'];
+        document.getElementById('budget-unioncoop').value = state.budgets['Union Coop'];
+        document.getElementById('custom-api-key-input').value = state.customApiKey;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 5. MY PLAN: RENDERING & ACTIONS
+    // =========================================================================
+    function setStoreFilter(filter) {
+      state.storeFilter = filter;
+      renderPlan();
+    }
+
+    function handleQuickAddPlan(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('quick-add-name');
+      const storeEl = document.getElementById('quick-add-store');
+      const qtyEl = document.getElementById('quick-add-qty');
+      const priceEl = document.getElementById('quick-add-price');
+
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      state.plan.unshift({
+        id: uid('item'),
+        name,
+        store: storeEl.value,
+        qty: parseQty(qtyEl.value),
+        price: parsePrice(priceEl.value),
+        checked: false
+      });
+
+      nameEl.value = '';
+      qtyEl.value = '1';
+      priceEl.value = '';
+      persistPlan();
+      renderPlan();
+      showToast(`Added "${name}" to ${storeEl.value}`);
+    }
+
+    function togglePlanItem(id) {
+      const item = state.plan.find(i => i.id === id);
+      if (!item) return;
+      item.checked = !item.checked;
+      persistPlan();
+      renderPlan();
+    }
+
+    function stepPlanQty(id, delta) {
+      const item = state.plan.find(i => i.id === id);
+      if (!item) return;
+      item.qty = Math.max(1, parseQty(item.qty) + delta);
+      persistPlan();
+      renderPlan();
+    }
+
+    function movePlanStore(id, newStore) {
+      const item = state.plan.find(i => i.id === id);
+      if (!item || !STORES[newStore]) return;
+      item.store = newStore;
+      persistPlan();
+      renderPlan();
+      showToast(`Moved to ${newStore}`);
+    }
+
+    function resetCheckmarks() {
+      if (state.plan.length === 0) return;
+      state.plan.forEach(i => { i.checked = false; });
+      persistPlan();
+      renderPlan();
+      showToast('All checkmarks reset');
+    }
+
+    function clearCheckedItems(storeName) {
+      const before = state.plan.length;
+      state.plan = state.plan.filter(i => !(i.checked && (!storeName || i.store === storeName)));
+      const removed = before - state.plan.length;
+      if (removed > 0) {
+        persistPlan();
+        renderPlan();
+        showToast(`Cleared ${removed} checked item${removed === 1 ? '' : 's'}`);
+      }
+    }
+
+    function copyStoreList(storeName) {
+      const items = state.plan.filter(i => i.store === storeName);
+      if (items.length === 0) return;
+      const subtotal = items.reduce((s, i) => s + lineTotal(i), 0);
+      const lines = items.map(i => {
+        const mark = i.checked ? '[x]' : '[ ]';
+        const priceStr = i.price !== null && i.price !== undefined ? ` — ${formatAED(lineTotal(i))}` : '';
+        return `${mark} ${parseQty(i.qty)}x ${i.name}${priceStr}`;
+      });
+      const output = `${storeName} Grocery List (${items.length} items)\n${lines.join('\n')}\nEstimated Subtotal: ${formatAED(subtotal)}`;
+      copyTextToClipboard(output);
+    }
+
+    function renderPlan() {
+      const totalItems = state.plan.length;
+      const checkedItems = state.plan.filter(i => i.checked).length;
+      const grandTotal = state.plan.reduce((sum, i) => sum + lineTotal(i), 0);
+      const inCartTotal = state.plan.filter(i => i.checked).reduce((sum, i) => sum + lineTotal(i), 0);
+      const remainingTotal = Math.max(0, grandTotal - inCartTotal);
+      const weeklyCap = Number(state.budgets.weekly) || 400;
+      const pct = weeklyCap > 0 ? Math.round((grandTotal / weeklyCap) * 100) : 0;
+
+      // Update Dashboard Numbers
+      document.getElementById('dash-grand-total').textContent = formatAED(grandTotal);
+      document.getElementById('dash-weekly-cap').textContent = `/ AED ${weeklyCap}`;
+      document.getElementById('dash-item-counts').textContent = `${totalItems} item${totalItems === 1 ? '' : 's'} · ${checkedItems} in cart`;
+      document.getElementById('dash-in-cart').textContent = formatAED(inCartTotal);
+      document.getElementById('dash-remaining').textContent = formatAED(remainingTotal);
+
+      // Budget Bar Color Shift (emerald -> amber at 85% -> red over 100%)
+      const barEl = document.getElementById('dash-budget-bar');
+      const pillEl = document.getElementById('dash-budget-pill');
+      barEl.style.width = `${Math.min(100, pct)}%`;
+
+      barEl.className = 'h-full rounded-full transition-all duration-300 ' + (
+        pct > 100 ? 'bg-red-600' : pct >= 85 ? 'bg-amber-500' : 'bg-emerald-600'
+      );
+      pillEl.textContent = pct > 100 ? `${pct}% · Over budget` : `${pct}% of budget`;
+      pillEl.className = 'inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold border ' + (
+        pct > 100
+          ? 'bg-red-50 text-red-700 border-red-200'
+          : pct >= 85
+          ? 'bg-amber-50 text-amber-800 border-amber-200'
+          : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+      );
+
+      // Update Nav Badges & Agent Live Context
+      document.getElementById('desk-plan-badge').textContent = totalItems;
+      const mobBadge = document.getElementById('mob-plan-badge');
+      mobBadge.textContent = totalItems;
+      mobBadge.classList.toggle('hidden', totalItems === 0);
+
+      const agentCtx = document.getElementById('agent-live-context');
+      if (agentCtx) {
+        agentCtx.textContent = `${totalItems} item${totalItems === 1 ? '' : 's'} · ${formatAED(grandTotal)} / AED ${weeklyCap}`;
+      }
+
+      // 3-Column Store Mini Budget Strip
+      const stripEl = document.getElementById('dash-store-strip');
+      stripEl.innerHTML = STORE_ORDER.map(storeName => {
+        const cfg = STORES[storeName];
+        const sTotal = state.plan.filter(i => i.store === storeName).reduce((s, i) => s + lineTotal(i), 0);
+        const sCap = Number(state.budgets[storeName]) || 0;
+        const over = sCap > 0 && sTotal > sCap;
+        return `
+          <button type="button" onclick="setStoreFilter('${state.storeFilter === storeName ? 'All' : storeName}')" class="text-left p-2.5 rounded-xl border transition active:scale-[0.98] ${cfg.miniCard} ${over ? 'ring-2 ring-red-400' : ''}">
+            <div class="flex items-center justify-between gap-1">
+              <span class="text-[10px] font-bold uppercase tracking-wide truncate">${storeName.replace(' UAE', '')}</span>
+              <span class="w-2 h-2 rounded-full flex-shrink-0 ${cfg.dot}"></span>
+            </div>
+            <p class="text-xs sm:text-sm font-extrabold mt-0.5 truncate">${formatAED(sTotal)}</p>
+            <p class="text-[10px] font-medium opacity-75 truncate">${over ? 'Over' : 'Cap'} AED ${sCap}</p>
+          </button>
+        `;
+      }).join('');
+
+      // Store Filter Pills
+      const filters = ['All', ...STORE_ORDER];
+      document.getElementById('store-filter-pills').innerHTML = filters.map(f => {
+        const active = state.storeFilter === f;
+        const count = f === 'All' ? totalItems : state.plan.filter(i => i.store === f).length;
+        return `
+          <button
+            type="button"
+            onclick="setStoreFilter('${f}')"
+            class="whitespace-nowrap px-3 py-1.5 rounded-full text-xs font-semibold border transition active:scale-95 ${
+              active
+                ? 'bg-stone-900 text-white border-stone-900 shadow-xs'
+                : 'bg-white text-stone-600 border-stone-200 hover:bg-stone-50'
+            }"
+          >
+            ${f} <span class="opacity-70 ml-0.5">(${count})</span>
+          </button>
+        `;
+      }).join('');
+
+      // Store Cards or Empty State
+      const container = document.getElementById('plan-stores-container');
+      const emptyEl = document.getElementById('plan-empty-state');
+
+      if (totalItems === 0) {
+        container.innerHTML = '';
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const visibleStores = state.storeFilter === 'All' ? STORE_ORDER : [state.storeFilter];
+      const cardsHtml = visibleStores.map(storeName => {
+        const items = state.plan.filter(i => i.store === storeName);
+        if (items.length === 0) return '';
+
+        const cfg = STORES[storeName];
+        const storeTotal = items.reduce((s, i) => s + lineTotal(i), 0);
+        const storeChecked = items.filter(i => i.checked).length;
+        const storeCap = Number(state.budgets[storeName]) || 0;
+        const overBudget = storeCap > 0 && storeTotal > storeCap;
+
+        const rowsHtml = items.map(item => {
+          const qty = parseQty(item.qty);
+          const price = parsePrice(item.price);
+          const total = lineTotal(item);
+          const storeOpts = STORE_ORDER.map(s => `<option value="${s}" ${s === item.store ? 'selected' : ''}>${s.replace(' UAE', '')}</option>`).join('');
+
+          return `
+            <div class="p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-stone-100 ${item.checked ? 'bg-stone-50/70' : 'bg-white'}">
+              <!-- Left: 44px Checkbox + Item Name -->
+              <div class="flex items-center gap-2.5 min-w-0 flex-1">
+                <button
+                  type="button"
+                  onclick="togglePlanItem('${item.id}')"
+                  aria-label="Toggle ${escapeHtml(item.name)}"
+                  class="w-11 h-11 -ml-1.5 rounded-xl flex items-center justify-center flex-shrink-0 active:scale-90 transition"
+                >
+                  <span class="w-6 h-6 rounded-lg border-2 flex items-center justify-center transition ${
+                    item.checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'border-stone-300 bg-white'
+                  }">
+                    ${item.checked ? '<svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>' : ''}
+                  </span>
+                </button>
+                <div class="min-w-0 flex-1">
+                  <p class="text-sm font-semibold leading-snug break-words ${item.checked ? 'line-through text-stone-400' : 'text-stone-900'}">
+                    ${escapeHtml(item.name)}
+                  </p>
+                  <div class="flex items-center gap-2 mt-1 flex-wrap">
+                    <!-- Tappable AED Price Badge -->
+                    <button
+                      type="button"
+                      onclick="openEditModal('plan', '${item.id}')"
+                      class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border transition active:scale-95 ${
+                        price !== null
+                          ? 'bg-stone-100 text-stone-800 border-stone-200 hover:bg-stone-200/70'
+                          : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                      }"
+                    >
+                      ${price !== null ? formatAED(total) : '+ AED'}
+                    </button>
+                    ${price !== null && qty > 1 ? `<span class="text-[10px] text-stone-400 font-medium">(${formatAED(price)} ea)</span>` : ''}
+                  </div>
+                </div>
+              </div>
+
+              <!-- Right: Qty Stepper + Store Switcher + Shop Link -->
+              <div class="flex items-center justify-between sm:justify-end gap-2 pl-9 sm:pl-0">
+                <!-- Compact Qty Stepper -->
+                <div class="inline-flex items-center rounded-xl border border-stone-200 bg-canvas overflow-hidden">
+                  <button type="button" onclick="stepPlanQty('${item.id}', -1)" class="w-8 h-9 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-200/60 active:scale-95 transition">−</button>
+                  <span class="w-6 text-center text-xs font-bold text-stone-900">${qty}</span>
+                  <button type="button" onclick="stepPlanQty('${item.id}', 1)" class="w-8 h-9 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-200/60 active:scale-95 transition">+</button>
+                </div>
+
+                <!-- Store Switcher -->
+                <select
+                  onchange="movePlanStore('${item.id}', this.value)"
+                  aria-label="Move store"
+                  class="h-9 rounded-xl border border-stone-200 bg-canvas px-2 text-[11px] font-semibold text-stone-700 focus:outline-none focus:ring-2 focus:ring-emerald-600/20"
+                >
+                  ${storeOpts}
+                </select>
+
+                <!-- One-Tap Live Shop Search Link -->
+                <a
+                  href="${cfg.searchUrl(item.name)}"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="h-9 px-3 rounded-xl text-xs font-bold inline-flex items-center gap-1 shadow-xs active:scale-95 transition flex-shrink-0 ${cfg.shopBtn}"
+                >
+                  <span>Shop</span>
+                  <span>↗</span>
+                </a>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border overflow-hidden shadow-sm bg-white ${cfg.border}">
+            <div class="px-4 py-3 ${cfg.headerBg} flex flex-wrap items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="w-2.5 h-2.5 rounded-full flex-shrink-0 ${cfg.dot}"></span>
+                <h3 class="text-sm font-extrabold text-stone-900 truncate">${storeName}</h3>
+                <span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-white/90 text-stone-800 border border-stone-200/80">
+                  ${formatAED(storeTotal)}
+                </span>
+                ${overBudget ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-red-600 text-white">Over Cap</span>` : ''}
+              </div>
+
+              <div class="flex items-center gap-1.5">
+                ${storeChecked > 0 ? `
+                  <button type="button" onclick="clearCheckedItems('${storeName}')" class="px-2.5 py-1.5 rounded-lg bg-white/90 border border-rose-200 text-[11px] font-semibold text-rose-700 hover:bg-rose-50 active:scale-95 transition">
+                    Clear Checked
+                  </button>
+                ` : ''}
+                <button type="button" onclick="copyStoreList('${storeName}')" class="px-2.5 py-1.5 rounded-lg bg-white/90 border border-stone-200 text-[11px] font-semibold text-stone-700 hover:bg-white active:scale-95 transition">
+                  Copy List
+                </button>
+              </div>
+            </div>
+            <div>${rowsHtml}</div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = cardsHtml || `
+        <div class="bg-white rounded-2xl border border-stone-200 p-6 text-center text-xs text-stone-500">
+          No items assigned to <strong>${escapeHtml(state.storeFilter)}</strong> yet.
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. STAPLES: RENDERING & ACTIONS
+    // =========================================================================
+    function handleAddStaple(e) {
+      e.preventDefault();
+      const nameEl = document.getElementById('staple-name');
+      const storeEl = document.getElementById('staple-store');
+      const qtyEl = document.getElementById('staple-qty');
+      const priceEl = document.getElementById('staple-price');
+
+      const name = nameEl.value.trim();
+      if (!name) return;
+
+      state.staples.unshift({
+        id: uid('st'),
+        name,
+        store: storeEl.value,
+        qty: parseQty(qtyEl.value),
+        price: parsePrice(priceEl.value)
+      });
+
+      nameEl.value = '';
+      qtyEl.value = '1';
+      priceEl.value = '';
+      persistStaples();
+      renderStaples();
+      showToast(`Saved "${name}" to staples`);
+    }
+
+    function stepStapleQty(id, delta) {
+      const st = state.staples.find(s => s.id === id);
+      if (!st) return;
+      st.qty = Math.max(1, parseQty(st.qty) + delta);
+      persistStaples();
+      renderStaples();
+    }
+
+    function deleteStaple(id) {
+      state.staples = state.staples.filter(s => s.id !== id);
+      persistStaples();
+      renderStaples();
+      showToast('Removed staple');
+    }
+
+    function addSingleStapleToPlan(id) {
+      const st = state.staples.find(s => s.id === id);
+      if (!st) return;
+      const exists = state.plan.some(p => p.name.toLowerCase() === st.name.toLowerCase() && p.store === st.store);
+      if (exists) {
+        showToast(`"${st.name}" is already in My Plan`);
+        return;
+      }
+      state.plan.unshift({
+        id: uid('item'),
+        name: st.name,
+        qty: parseQty(st.qty),
+        price: parsePrice(st.price),
+        store: st.store,
+        checked: false
+      });
+      persistPlan();
+      renderPlan();
+      showToast(`Added "${st.name}" to ${st.store}`);
+    }
+
+    function addAllStaplesToPlan() {
+      let added = 0;
+      state.staples.forEach(st => {
+        const exists = state.plan.some(p => p.name.toLowerCase() === st.name.toLowerCase() && p.store === st.store);
+        if (!exists) {
+          state.plan.push({
+            id: uid('item'),
+            name: st.name,
+            qty: parseQty(st.qty),
+            price: parsePrice(st.price),
+            store: st.store,
+            checked: false
+          });
+          added++;
+        }
+      });
+      persistPlan();
+      renderPlan();
+      showToast(added > 0 ? `Added ${added} weekly staple${added === 1 ? '' : 's'} to My Plan` : 'All weekly staples are already in My Plan');
+      switchView('plan');
+    }
+
+    function renderStaples() {
+      const container = document.getElementById('staples-list-container');
+      container.innerHTML = STORE_ORDER.map(storeName => {
+        const items = state.staples.filter(s => s.store === storeName);
+        if (items.length === 0) return '';
+        const cfg = STORES[storeName];
+
+        const rows = items.map(st => {
+          const qty = parseQty(st.qty);
+          const price = parsePrice(st.price);
+          return `
+            <div class="p-3 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 border-t border-stone-100 bg-white">
+              <div class="min-w-0 flex-1">
+                <p class="text-sm font-semibold text-stone-900 truncate">${escapeHtml(st.name)}</p>
+                <div class="mt-1 flex items-center gap-2">
+                  <button
+                    type="button"
+                    onclick="openEditModal('staples', '${st.id}')"
+                    class="inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-bold border transition active:scale-95 ${
+                      price !== null ? 'bg-stone-100 text-stone-800 border-stone-200' : 'bg-amber-50 text-amber-800 border-amber-200'
+                    }"
+                  >
+                    ${price !== null ? formatAED(price * qty) : '+ AED'}
+                  </button>
+                  ${price !== null && qty > 1 ? `<span class="text-[10px] text-stone-400">(${formatAED(price)} ea)</span>` : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center justify-between sm:justify-end gap-2">
+                <div class="inline-flex items-center rounded-xl border border-stone-200 bg-canvas overflow-hidden">
+                  <button type="button" onclick="stepStapleQty('${st.id}', -1)" class="w-8 h-9 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-200/60">−</button>
+                  <span class="w-6 text-center text-xs font-bold text-stone-900">${qty}</span>
+                  <button type="button" onclick="stepStapleQty('${st.id}', 1)" class="w-8 h-9 flex items-center justify-center text-stone-600 font-bold hover:bg-stone-200/60">+</button>
+                </div>
+
+                <button
+                  type="button"
+                  onclick="addSingleStapleToPlan('${st.id}')"
+                  class="h-9 px-3 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold hover:bg-emerald-100 active:scale-95 transition"
+                >
+                  + Plan
+                </button>
+
+                <button
+                  type="button"
+                  onclick="deleteStaple('${st.id}')"
+                  aria-label="Delete staple"
+                  class="w-9 h-9 rounded-xl text-stone-400 hover:text-rose-600 hover:bg-rose-50 flex items-center justify-center transition"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        return `
+          <div class="rounded-2xl border overflow-hidden shadow-sm bg-white ${cfg.border}">
+            <div class="px-4 py-2.5 ${cfg.headerBg} flex items-center gap-2">
+              <span class="w-2.5 h-2.5 rounded-full ${cfg.dot}"></span>
+              <h3 class="text-sm font-extrabold text-stone-900">${storeName}</h3>
+              <span class="text-xs font-semibold text-stone-500">(${items.length})</span>
+            </div>
+            <div>${rows}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 7. EDIT MODAL (PRICE / QTY / STORE)
+    // =========================================================================
+    function openEditModal(listName, id) {
+      const arr = listName === 'plan' ? state.plan : state.staples;
+      const item = arr.find(i => i.id === id);
+      if (!item) return;
+
+      state.editingTarget = { list: listName, id };
+      document.getElementById('edit-modal-title').textContent = listName === 'plan' ? 'Edit Plan Item' : 'Edit Weekly Staple';
+      document.getElementById('edit-modal-name').value = item.name;
+      document.getElementById('edit-modal-price').value = item.price !== null && item.price !== undefined ? item.price : '';
+      document.getElementById('edit-modal-qty').value = parseQty(item.qty);
+      document.getElementById('edit-modal-store').value = item.store;
+      document.getElementById('edit-modal').classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      state.editingTarget = null;
+      document.getElementById('edit-modal').classList.add('hidden');
+    }
+
+    function saveEditModal(e) {
+      e.preventDefault();
+      if (!state.editingTarget) return;
+      const { list, id } = state.editingTarget;
+      const arr = list === 'plan' ? state.plan : state.staples;
+      const item = arr.find(i => i.id === id);
+      if (!item) return;
+
+      item.name = document.getElementById('edit-modal-name').value.trim() || item.name;
+      item.price = parsePrice(document.getElementById('edit-modal-price').value);
+      item.qty = parseQty(document.getElementById('edit-modal-qty').value);
+      item.store = document.getElementById('edit-modal-store').value;
+
+      if (list === 'plan') { persistPlan(); renderPlan(); }
+      else { persistStaples(); renderStaples(); }
+      closeEditModal();
+      showToast('Item updated');
+    }
+
+    function deleteFromEditModal() {
+      if (!state.editingTarget) return;
+      const { list, id } = state.editingTarget;
+      if (list === 'plan') {
+        state.plan = state.plan.filter(i => i.id !== id);
+        persistPlan();
+        renderPlan();
+      } else {
+        state.staples = state.staples.filter(i => i.id !== id);
+        persistStaples();
+        renderStaples();
+      }
+      closeEditModal();
+      showToast('Item deleted');
+    }
+
+    // =========================================================================
+    // 8. RULES, BUDGETS & CUSTOM API KEY
+    // =========================================================================
+    function saveBudgets() {
+      state.budgets = {
+        weekly: Math.max(0, Number(document.getElementById('budget-weekly').value) || 0),
+        'Kibsons': Math.max(0, Number(document.getElementById('budget-kibsons').value) || 0),
+        'Carrefour UAE': Math.max(0, Number(document.getElementById('budget-carrefour').value) || 0),
+        'Union Coop': Math.max(0, Number(document.getElementById('budget-unioncoop').value) || 0)
+      };
+      persistBudgets();
+      renderPlan();
+      showToast('Budgets saved');
+    }
+
+    function saveRules() {
+      state.rules = document.getElementById('rules-textarea').value.trim() || DEFAULT_RULES;
+      persistRules();
+      showToast('Routing rules saved');
+    }
+
+    function resetDefaultRules() {
+      state.rules = DEFAULT_RULES;
+      document.getElementById('rules-textarea').value = state.rules;
+      persistRules();
+      showToast('Reset to default UAE rules');
+    }
+
+    function saveCustomApiKey() {
+      state.customApiKey = document.getElementById('custom-api-key-input').value.trim();
+      localStorage.setItem(STORAGE_KEYS.apiKey, state.customApiKey);
+      showToast(state.customApiKey ? 'Custom Gemini API key saved' : 'Custom API key cleared');
+    }
+
+    // =========================================================================
+    // 9. INTERACTIVE AI GROCERY AGENT (GEMINI API + ACTION EXECUTOR + FALLBACK)
+    // =========================================================================
+    const defaultApiKey = ""; // Provided automatically inside Gemini Canvas
+
+    function getGeminiEndpoint() {
+      const key = state.customApiKey || defaultApiKey;
+      return `https://generativelanguage.googleapis.com/v1beta/models/gemini-3-flash-preview:generateContent?key=${key}`;
+    }
+
+    function autoGrowTextarea(el) {
+      el.style.height = 'auto';
+      el.style.height = Math.min(el.scrollHeight, 128) + 'px';
+    }
+
+    function handleAgentKeydown(e) {
+      if (e.key === 'Enter' && !e.shiftKey) {
+        e.preventDefault();
+        handleAgentSubmit(e);
+      }
+    }
+
+    function sendQuickAgentPrompt(text) {
+      const input = document.getElementById('agent-input');
+      input.value = text;
+      autoGrowTextarea(input);
+      handleAgentSubmit(new Event('submit'));
+    }
+
+    function focusAgentWithPrompt(prefix) {
+      const input = document.getElementById('agent-input');
+      input.value = prefix;
+      autoGrowTextarea(input);
+      input.focus();
+    }
+
+    function clearAgentChat() {
+      state.chat = [createWelcomeMessage()];
+      state.undoSnapshots = {};
+      persistChat();
+      renderAgentChat();
+      showToast('Agent chat cleared');
+    }
+
+    function scrollAgentToBottom() {
+      const box = document.getElementById('agent-messages');
+      if (box) setTimeout(() => { box.scrollTop = box.scrollHeight; }, 30);
+    }
+
+    async function callGeminiWithBackoff(payload, retries = 2) {
+      const delays = [1000, 2000];
+      const url = getGeminiEndpoint();
+      for (let attempt = 0; attempt <= retries; attempt++) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          if (!res.ok) {
+            if (attempt < retries && (res.status === 429 || res.status >= 500)) {
+              await new Promise(r => setTimeout(r, delays[attempt]));
+              continue;
+            }
+            throw new Error(`HTTP ${res.status}`);
+          }
+          return await res.json();
+        } catch (err) {
+          if (attempt < retries) {
+            await new Promise(r => setTimeout(r, delays[attempt]));
+            continue;
+          }
+          throw err;
+        }
+      }
+    }
+
+    function buildAgentContextSummary() {
+      const storeTotals = {};
+      STORE_ORDER.forEach(s => {
+        storeTotals[s] = Math.round(state.plan.filter(i => i.store === s).reduce((sum, i) => sum + lineTotal(i), 0) * 100) / 100;
+      });
+      const grandTotal = Math.round(Object.values(storeTotals).reduce((a, b) => a + b, 0) * 100) / 100;
+
+      return JSON.stringify({
+        grandTotalAED: grandTotal,
+        storeTotalsAED: storeTotals,
+        budgetsAED: state.budgets,
+        currentPlan: state.plan.map(i => ({
+          name: i.name,
+          qty: parseQty(i.qty),
+          priceAED: i.price,
+          store: i.store,
+          checked: !!i.checked
+        })),
+        savedStaples: state.staples.map(s => ({
+          name: s.name,
+          qty: parseQty(s.qty),
+          priceAED: s.price,
+          store: s.store
+        }))
+      });
+    }
+
+    function executeAgentActions(actions) {
+      if (!Array.isArray(actions) || actions.length === 0) return [];
+      const pills = [];
+
+      actions.forEach(act => {
+        if (!act || !act.type) return;
+
+        if (act.type === 'add_items' && Array.isArray(act.items) && act.items.length > 0) {
+          const byStore = {};
+          act.items.forEach(it => {
+            if (!it || !it.name) return;
+            const store = STORES[it.store] ? it.store : 'Carrefour UAE';
+            state.plan.unshift({
+              id: uid('ag'),
+              name: String(it.name).trim(),
+              qty: parseQty(it.qty),
+              price: parsePrice(it.price),
+              store,
+              checked: false
+            });
+            byStore[store] = (byStore[store] || 0) + 1;
+          });
+          Object.entries(byStore).forEach(([store, count]) => {
+            pills.push({ label: `+${count} item${count === 1 ? '' : 's'} → ${store}`, tone: 'emerald' });
+          });
+        }
+
+        if (act.type === 'remove_items' && Array.isArray(act.names) && act.names.length > 0) {
+          let removed = 0;
+          const targets = act.names.map(n => String(n).toLowerCase().trim());
+          state.plan = state.plan.filter(item => {
+            const lower = item.name.toLowerCase();
+            if (targets.some(t => lower.includes(t) || t.includes(lower))) {
+              removed++;
+              return false;
+            }
+            return true;
+          });
+          if (removed > 0) pills.push({ label: `Removed ${removed} item${removed === 1 ? '' : 's'}`, tone: 'rose' });
+        }
+
+        if (act.type === 'move_items' && Array.isArray(act.moves) && act.moves.length > 0) {
+          act.moves.forEach(mv => {
+            if (!mv || !mv.name || !STORES[mv.to_store]) return;
+            const t = String(mv.name).toLowerCase().trim();
+            const found = state.plan.find(i => i.name.toLowerCase().includes(t) || t.includes(i.name.toLowerCase()));
+            if (found) {
+              found.store = mv.to_store;
+              if (mv.new_price !== undefined && mv.new_price !== null) found.price = parsePrice(mv.new_price);
+              pills.push({ label: `Moved ${found.name} → ${mv.to_store}`, tone: 'blue' });
+            }
+          });
+        }
+
+        if (act.type === 'update_item' && act.name) {
+          const t = String(act.name).toLowerCase().trim();
+          const found = state.plan.find(i => i.name.toLowerCase().includes(t) || t.includes(i.name.toLowerCase()));
+          if (found) {
+            if (act.qty !== undefined && act.qty !== null) found.qty = parseQty(act.qty);
+            if (act.price !== undefined && act.price !== null) found.price = parsePrice(act.price);
+            if (typeof act.checked === 'boolean') found.checked = act.checked;
+            pills.push({ label: `Updated ${found.name}`, tone: 'blue' });
+          }
+        }
+
+        if (act.type === 'add_staples') {
+          const storeFilter = act.store && STORES[act.store] ? act.store : null;
+          let added = 0;
+          state.staples.forEach(st => {
+            if (storeFilter && st.store !== storeFilter) return;
+            const exists = state.plan.some(p => p.name.toLowerCase() === st.name.toLowerCase() && p.store === st.store);
+            if (!exists) {
+              state.plan.push({
+                id: uid('agst'),
+                name: st.name,
+                qty: parseQty(st.qty),
+                price: parsePrice(st.price),
+                store: st.store,
+                checked: false
+              });
+              added++;
+            }
+          });
+          if (added > 0) {
+            pills.push({ label: `+${added} weekly staple${added === 1 ? '' : 's'}${storeFilter ? ` (${storeFilter})` : ''}`, tone: 'emerald' });
+          }
+        }
+
+        if (act.type === 'update_budget') {
+          if (act.weekly !== undefined && act.weekly !== null) {
+            state.budgets.weekly = Math.max(0, Number(act.weekly));
+            pills.push({ label: `Weekly budget → AED ${state.budgets.weekly}`, tone: 'blue' });
+          }
+          if (act.store && STORES[act.store] && act.amount !== undefined && act.amount !== null) {
+            state.budgets[act.store] = Math.max(0, Number(act.amount));
+            pills.push({ label: `${act.store} budget → AED ${state.budgets[act.store]}`, tone: 'blue' });
+          }
+        }
+
+        if (act.type === 'clear_checked') {
+          const before = state.plan.length;
+          state.plan = state.plan.filter(i => !i.checked);
+          const removed = before - state.plan.length;
+          if (removed > 0) pills.push({ label: `Cleared ${removed} checked item${removed === 1 ? '' : 's'}`, tone: 'rose' });
+        }
+
+        if (act.type === 'clear_plan') {
+          if (state.plan.length > 0) {
+            state.plan = [];
+            pills.push({ label: 'Cleared shopping plan', tone: 'rose' });
+          }
+        }
+      });
+
+      if (pills.length > 0) {
+        persistPlan();
+        persistBudgets();
+        renderPlan();
+      }
+      return pills;
+    }
+
+    function offlineAgentFallback(rawText) {
+      const lower = rawText.toLowerCase();
+
+      if (/staple|usual|weekly/.test(lower)) {
+        return {
+          reply: "I've loaded your saved weekly staples into My Plan across Kibsons, Carrefour UAE, and Union Coop.",
+          actions: [{ type: 'add_staples' }]
+        };
+      }
+
+      if (/budget|spend|total|how much/.test(lower)) {
+        const total = state.plan.reduce((s, i) => s + lineTotal(i), 0);
+        const cap = Number(state.budgets.weekly) || 400;
+        const diff = cap - total;
+        const status = diff >= 0 ? `AED ${diff.toFixed(2)} under` : `AED ${Math.abs(diff).toFixed(2)} over`;
+        return {
+          reply: `Your current plan has ${state.plan.length} items totaling ${formatAED(total)}, which is ${status} your AED ${cap} weekly budget.`,
+          actions: []
+        };
+      }
+
+      if (/clear checked/.test(lower)) {
+        return { reply: "Done! I've cleared all checked items from your plan.", actions: [{ type: 'clear_checked' }] };
+      }
+
+      if (/clear plan|empty plan|clear all/.test(lower)) {
+        return { reply: "I've cleared your shopping plan. Ready for a fresh list!", actions: [{ type: 'clear_plan' }] };
+      }
+
+      if (/dinner|meal/.test(lower)) {
+        return {
+          reply: "Here are 3 easy family dinners (Chicken Fajitas, Salmon & Spinach Rice Bowls, and Mediterranean Pasta). I've added the ingredients across your 3 UAE stores!",
+          actions: [{
+            type: 'add_items',
+            items: [
+              { name: 'Chicken Breast 500g', qty: 1, price: 24.0, store: 'Kibsons' },
+              { name: 'Bell Peppers Mix', qty: 1, price: 11.5, store: 'Kibsons' },
+              { name: 'Fresh Salmon Fillets', qty: 1, price: 42.0, store: 'Kibsons' },
+              { name: 'Tortilla Wraps', qty: 1, price: 12.0, store: 'Carrefour UAE' },
+              { name: 'Penne Pasta 500g', qty: 1, price: 8.5, store: 'Carrefour UAE' },
+              { name: 'Marinara Sauce', qty: 1, price: 14.0, store: 'Carrefour UAE' }
+            ]
+          }]
+        };
+      }
+
+      const parts = rawText
+        .replace(/^(add|split|buy|get|need)\s+/i, '')
+        .split(/[\n,;]+|\band\b/i)
+        .map(s => s.trim())
+        .filter(s => s.length > 1);
+
+      if (parts.length > 0) {
+        const items = parts.map(part => {
+          const l = part.toLowerCase();
+          let store = 'Carrefour UAE';
+          let price = 15.0;
+          if (/oat|avocado|berr|strawberr|spinach|tomato|banana|apple|lemon|chicken|meat|salmon|organic|veg|fruit/.test(l)) {
+            store = 'Kibsons';
+            price = 18.0;
+          } else if (/rice|water|arabic|oil|flour|bulk/.test(l)) {
+            store = 'Union Coop';
+            price = 25.0;
+          }
+          return { name: part.charAt(0).toUpperCase() + part.slice(1), qty: 1, price, store };
+        });
+        return {
+          reply: `I've added ${items.length} item${items.length === 1 ? '' : 's'} to your plan using your UAE store rules (offline mode).`,
+          actions: [{ type: 'add_items', items }]
+        };
+      }
+
+      return {
+        reply: "Tell me what you'd like to add, move, or remove—or tap one of the quick chips below!",
+        actions: []
+      };
+    }
+
+    async function handleAgentSubmit(e) {
+      e.preventDefault();
+      const inputEl = document.getElementById('agent-input');
+      const rawText = inputEl.value.trim();
+      if (!rawText) return;
+
+      inputEl.value = '';
+      inputEl.style.height = 'auto';
+
+      state.chat.push({ id: uid('msg'), role: 'user', text: rawText });
+      persistChat();
+      renderAgentChat();
+      scrollAgentToBottom();
+
+      const sendBtn = document.getElementById('agent-send-btn');
+      const typingEl = document.getElementById('agent-typing');
+      sendBtn.disabled = true;
+      typingEl.classList.remove('hidden');
+      scrollAgentToBottom();
+
+      const snapshot = {
+        plan: JSON.parse(JSON.stringify(state.plan)),
+        budgets: JSON.parse(JSON.stringify(state.budgets))
+      };
+
+      const systemPrompt = `You are Grocery Cart's AI Grocery Agent for a shopper in Dubai, UAE who orders from Kibsons, Carrefour UAE, and Union Coop.
+You can directly modify the user's shopping plan and AED budgets by returning structured JSON with a friendly, concise "reply" and an "actions" array.
+
+USER'S STORE ROUTING RULES:
+${state.rules}
+
+LIVE USER STATE (JSON):
+${buildAgentContextSummary()}
+
+AVAILABLE ACTION TYPES:
+- "add_items": { type: "add_items", items: [{ name, qty (int), price (number in AED), store ("Kibsons"|"Carrefour UAE"|"Union Coop") }] }
+- "remove_items": { type: "remove_items", names: ["item name"] }
+- "move_items": { type: "move_items", moves: [{ name, to_store ("Kibsons"|"Carrefour UAE"|"Union Coop"), new_price (optional number) }] }
+- "update_item": { type: "update_item", name, qty (optional int), price (optional number), checked (optional boolean) }
+- "add_staples": { type: "add_staples", store (optional store name; omit to add all) }
+- "update_budget": { type: "update_budget", weekly (optional number), store (optional store name), amount (optional number) }
+- "clear_checked": { type: "clear_checked" }
+- "clear_plan": { type: "clear_plan" }
+
+RULES:
+- Always estimate realistic Dubai supermarket unit prices in AED when adding items.
+- Follow the user's Store Routing Rules strictly unless they ask to move items to save money.
+- Keep replies concise, friendly, and easy to scan on an iPhone.`;
+
+      const recentHistory = state.chat.slice(-8).map(m => ({
+        role: m.role === 'user' ? 'user' : 'model',
+        parts: [{ text: m.text }]
+      }));
+
+      const payload = {
+        contents: recentHistory,
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        generationConfig: {
+          responseMimeType: 'application/json',
+          responseSchema: {
+            type: 'OBJECT',
+            properties: {
+              reply: { type: 'STRING' },
+              actions: {
+                type: 'ARRAY',
+                items: {
+                  type: 'OBJECT',
+                  properties: {
+                    type: {
+                      type: 'STRING',
+                      enum: ['add_items', 'remove_items', 'move_items', 'update_item', 'add_staples', 'update_budget', 'clear_checked', 'clear_plan']
+                    },
+                    items: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          name: { type: 'STRING' },
+                          qty: { type: 'INTEGER' },
+                          price: { type: 'NUMBER' },
+                          store: { type: 'STRING', enum: ['Kibsons', 'Carrefour UAE', 'Union Coop'] }
+                        },
+                        required: ['name', 'qty', 'price', 'store']
+                      }
+                    },
+                    names: { type: 'ARRAY', items: { type: 'STRING' } },
+                    moves: {
+                      type: 'ARRAY',
+                      items: {
+                        type: 'OBJECT',
+                        properties: {
+                          name: { type: 'STRING' },
+                          to_store: { type: 'STRING', enum: ['Kibsons', 'Carrefour UAE', 'Union Coop'] },
+                          new_price: { type: 'NUMBER' }
+                        },
+                        required: ['name', 'to_store']
+                      }
+                    },
+                    name: { type: 'STRING' },
+                    qty: { type: 'INTEGER' },
+                    price: { type: 'NUMBER' },
+                    checked: { type: 'BOOLEAN' },
+                    store: { type: 'STRING' },
+                    weekly: { type: 'NUMBER' },
+                    amount: { type: 'NUMBER' }
+                  },
+                  required: ['type']
+                }
+              }
+            },
+            required: ['reply', 'actions']
+          }
+        }
+      };
+
+      let result;
+      try {
+        const res = await callGeminiWithBackoff(payload);
+        const text = res?.candidates?.[0]?.content?.parts?.[0]?.text;
+        result = text ? JSON.parse(text) : offlineAgentFallback(rawText);
+      } catch {
+        result = offlineAgentFallback(rawText);
+      } finally {
+        sendBtn.disabled = false;
+        typingEl.classList.add('hidden');
+      }
+
+      const pills = executeAgentActions(result.actions || []);
+      const msgId = uid('msg');
+      if (pills.length > 0) {
+        state.undoSnapshots[msgId] = snapshot;
+      }
+
+      state.chat.push({
+        id: msgId,
+        role: 'assistant',
+        text: result.reply || 'Done!',
+        pills,
+        canUndo: pills.length > 0
+      });
+
+      persistChat();
+      renderAgentChat();
+      scrollAgentToBottom();
+    }
+
+    function undoAgentMessage(msgId) {
+      const snap = state.undoSnapshots[msgId];
+      if (!snap) {
+        showToast('Undo snapshot expired');
+        return;
+      }
+      state.plan = snap.plan;
+      state.budgets = snap.budgets;
+      delete state.undoSnapshots[msgId];
+
+      const msg = state.chat.find(m => m.id === msgId);
+      if (msg) {
+        msg.canUndo = false;
+        msg.undone = true;
+      }
+
+      persistPlan();
+      persistBudgets();
+      persistChat();
+      renderPlan();
+      renderAgentChat();
+      showToast('Reverted agent changes');
+    }
+
+    function renderAgentChat() {
+      const box = document.getElementById('agent-messages');
+      if (!box) return;
+
+      box.innerHTML = state.chat.map(msg => {
+        if (msg.role === 'user') {
+          return `
+            <div class="flex justify-end">
+              <div class="max-w-[85%] rounded-2xl rounded-tr-sm bg-stone-900 text-white px-4 py-2.5 text-sm leading-relaxed shadow-sm whitespace-pre-wrap">${escapeHtml(msg.text)}</div>
+            </div>
+          `;
+        }
+
+        const pillsHtml = (msg.pills && msg.pills.length > 0)
+          ? `<div class="mt-2.5 flex flex-wrap gap-1.5">
+              ${msg.pills.map(p => {
+                const toneClass = p.tone === 'blue'
+                  ? 'bg-blue-50 text-blue-800 border-blue-200'
+                  : p.tone === 'rose'
+                  ? 'bg-rose-50 text-rose-800 border-rose-200'
+                  : 'bg-emerald-50 text-emerald-800 border-emerald-200';
+                return `<span class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold border ${toneClass}">✓ ${escapeHtml(p.label)}</span>`;
+              }).join('')}
+            </div>`
+          : '';
+
+        const actionBarHtml = (msg.pills && msg.pills.length > 0)
+          ? `<div class="mt-3 pt-2.5 border-t border-stone-100 flex items-center justify-between gap-2">
+              ${msg.canUndo && state.undoSnapshots[msg.id]
+                ? `<button type="button" onclick="undoAgentMessage('${msg.id}')" class="px-3 py-1.5 rounded-lg border border-stone-200 text-xs font-semibold text-stone-600 hover:bg-stone-50 active:scale-95 transition">Undo</button>`
+                : (msg.undone ? `<span class="text-[11px] font-medium text-stone-400">Reverted</span>` : `<span></span>`)
+              }
+              <button type="button" onclick="switchView('plan')" class="px-3 py-1.5 rounded-lg bg-stone-900 text-white text-xs font-semibold hover:bg-stone-800 active:scale-95 transition">
+                View Plan →
+              </button>
+            </div>`
+          : '';
+
+        return `
+          <div class="flex justify-start">
+            <div class="max-w-[90%] rounded-2xl rounded-tl-sm bg-white border border-stone-200/80 px-4 py-3 text-sm text-stone-800 leading-relaxed shadow-sm">
+              <div class="whitespace-pre-wrap">${escapeHtml(msg.text)}</div>
+              ${pillsHtml}
+              ${actionBarHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 10. INITIALIZATION
+    // =========================================================================
+    loadState();
+    renderPlan();
+    renderStaples();
+    renderAgentChat();
+    switchView('plan');
+  </script>
+</body>
+</html>
